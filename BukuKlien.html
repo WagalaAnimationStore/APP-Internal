@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BukuKlien</title>
+  <style>
+    :root {
+      --primary: #8A4FD6;
+      --primary-hover: #763cc2;
+      --accent: #3A1862;
+      --bg: #140822;
+      --bg-card: #1f0e33;
+      --bg-input: #2b1447;
+      --border: #4a2675;
+      --text: #F5F0FF;
+      --text-muted: #c8b8e0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #2e1250 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--accent), #250e40);
+      border: 1px solid var(--border);
+      padding: 18px 22px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand h1 { font-size: 1.45rem; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.88rem; color: var(--text-muted); margin-top: 2px; }
+
+    .backup-status {
+      font-size: 0.82rem;
+      background: rgba(20, 8, 34, 0.65);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+    .backup-status.warn { border-color: var(--warning); color: #fde68a; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .card-head h2 { font-size: 1.08rem; display: flex; align-items: center; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: linear-gradient(160deg, #271242, #1a0b2c);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.2rem; font-weight: 700; word-break: break-word; }
+    .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
+    input, select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(138, 79, 214, 0.25);
+    }
+    .hint { font-size: 0.74rem; color: var(--text-muted); }
+    .hint.warn { color: #fde68a; }
+    .hidden { display: none !important; }
+
+    .code-gen-box {
+      grid-column: 1 / -1;
+      background: rgba(138, 79, 214, 0.12);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    button, .btn {
+      background: var(--primary);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--bg-input); border: 1px solid var(--border); }
+    button.secondary:hover:not(:disabled) { background: var(--accent); }
+    button.secondary.active { background: var(--primary); border-color: var(--primary); }
+    button.danger { background: #7f1d1d; border: 1px solid var(--danger); }
+    button.danger:hover:not(:disabled) { background: var(--danger); }
+    button.success { background: #14532d; border: 1px solid var(--success); }
+    button.success:hover:not(:disabled) { background: #16a34a; }
+    button.sm { padding: 5px 9px; font-size: 0.75rem; border-radius: 7px; }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mode-tabs, .queue-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .mode-tabs button {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .mode-tabs button.active {
+      background: var(--primary);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .queue-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .q-pill {
+      background: #170928;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      color: #e9d5ff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1020px;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(74, 38, 117, 0.55);
+      vertical-align: top;
+    }
+    th {
+      background: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: rgba(138, 79, 214, 0.08); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-selesai { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .b-dp { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-late { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .b-custom { background: rgba(138, 79, 214, 0.25); color: #e9d5ff; border: 1px solid rgba(138, 79, 214, 0.5); }
+    .b-ready { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .b-agency { background: rgba(236, 72, 153, 0.2); color: #fbcfe8; border: 1px solid rgba(236, 72, 153, 0.4); }
+    .b-queue { background: rgba(168, 85, 247, 0.25); color: #f3e8ff; border: 1px solid rgba(168, 85, 247, 0.5); }
+
+    .summary-footer {
+      margin-top: 14px;
+      background: #170928;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    .summary-footer span { color: var(--text-muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 3, 20, 0.82);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin-bottom: 10px; font-size: 1.05rem; }
+    .breakdown-box {
+      background: #170928;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+    .breakdown-box h4 { font-size: 0.88rem; color: #e9d5ff; margin-bottom: 6px; }
+    .rev-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      z-index: 1200;
+    }
+    .data-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .muted { color: var(--text-muted); font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Wagala Animation Store</h1>
+        <p>Pencatatan Pemasukan &amp; Data Klien</p>
+      </div>
+      <div id="backupStatus" class="backup-status">Backup terakhir: Belum pernah</div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Pemasukan</div>
+        <div class="kpi-value" id="kpiIncome">Rp.0</div>
+        <div class="kpi-sub">Order + revisi</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Klien Unik</div>
+        <div class="kpi-value" id="kpiUniqueClients">0</div>
+        <div class="kpi-sub" id="kpiRepeatSub">Repeat : 0 transaksi</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sisa Tagihan Custom</div>
+        <div class="kpi-value" id="kpiPending">Rp.0</div>
+        <div class="kpi-sub" id="kpiPendingCount">0 order Custom belum selesai</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bagian Wagala vs Ilustrator</div>
+        <div class="kpi-value" id="kpiWagalaShare">Rp.0</div>
+        <div class="kpi-sub" id="kpiIllustShare">Jatah Ilustrator: Rp.0</div>
+      </div>
+    </section>
+
+    <!-- LANGKAH 1: Tambah / Edit Pesanan -->
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="step-tag">1</span><span id="formTitle">Tambah Pesanan Baru</span></h2>
+        <button type="button" class="secondary sm" id="toggleFormBtn">Sembunyikan Form</button>
+      </div>
+      <div id="formBody">
+        <form id="orderForm">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="category">Kategori Pesanan *</label>
+              <select id="category">
+                <option value="Karya Siap Beli">Karya Siap Beli</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="orderCode">Kode Order *</label>
+              <input type="text" id="orderCode" placeholder="Contoh: A_FullBody_1_W" required />
+            </div>
+
+            <div class="field">
+              <label for="clientName">Nama Pelanggan *</label>
+              <input type="text" id="clientName" list="clientNamesList" placeholder="Contoh: Akmal" required />
+              <datalist id="clientNamesList"></datalist>
+            </div>
+
+            <div class="field">
+              <label for="clientGmail">Gmail Klien (Wajib) *</label>
+              <input type="text" id="clientGmail" list="clientGmailsList" placeholder="Ketik akmal lalu Enter → akmal@gmail.com" required />
+              <datalist id="clientGmailsList"></datalist>
+            </div>
+
+            <!-- Generator Kode Karya Siap Beli -->
+            <div class="code-gen-box" id="readyCodeBox">
+              <div class="field">
+                <label for="readyKind">Jenis Karya Siap Beli</label>
+                <select id="readyKind">
+                  <option value="Karakter">Karakter (A_Tipe_No_W)</option>
+                  <option value="Background">Background (B_No_W)</option>
+                </select>
+              </div>
+              <div class="field" id="readySubtypeWrap">
+                <label for="readySubtype">Tipe Karakter</label>
+                <select id="readySubtype">
+                  <option value="Headshot">Headshot</option>
+                  <option value="Bust-Up">Bust-Up</option>
+                  <option value="HalfBody">Half Body</option>
+                  <option value="FullBody" selected>Full Body</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="readyNumber">Nomor Karya</label>
+                <input type="number" id="readyNumber" min="1" value="1" />
+              </div>
+              <div class="field">
+                <button type="button" class="secondary" id="applyReadyCodeBtn">Terapkan Kode</button>
+              </div>
+            </div>
+
+            <!-- Generator Kode Custom -->
+            <div class="code-gen-box hidden" id="customCodeBox">
+              <div class="field">
+                <label for="workMode">Mode Pengerjaan (Custom)</label>
+                <select id="workMode">
+                  <option value="Solo">Solo (P_M_Tipe_No)</option>
+                  <option value="Agensi">Agensi (P_A_Ilustrator_Tipe_No)</option>
+                </select>
+              </div>
+              <div class="field hidden" id="illustratorWrap">
+                <label for="illustratorName">Nama Ilustrator *</label>
+                <input type="text" id="illustratorName" placeholder="Contoh: Alan Saputra" />
+              </div>
+              <div class="field">
+                <label for="customType">Tipe Custom</label>
+                <select id="customType">
+                  <option value="SketchOnly">Sketsa Kasar (Sketch Only)</option>
+                  <option value="Headshot">Headshot</option>
+                  <option value="Bust-Up">Bust-Up</option>
+                  <option value="HalfBody">Half Body</option>
+                  <option value="FullBody" selected>Full Body</option>
+                  <option value="BackgroundOnly">Background Only (Custom)</option>
+                  <option value="Dobel">Dobel</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="customNumber">Nomor Urut (Terpisah)</label>
+                <input type="number" id="customNumber" min="1" value="1" />
+              </div>
+              <div class="field">
+                <button type="button" class="secondary" id="applyCustomCodeBtn">Terapkan Kode</button>
+              </div>
+            </div>
+
+            <div class="field hidden" id="deadlineWrap">
+              <label for="deadlineDays">Deadline (Hari)</label>
+              <input type="number" id="deadlineDays" min="0" value="7" />
+            </div>
+
+            <div class="field">
+              <label for="orderDate">Tanggal Pesan *</label>
+              <input type="date" id="orderDate" required />
+            </div>
+            <div class="field">
+              <label for="currency">Mata Uang</label>
+              <select id="currency">
+                <option value="IDR">IDR</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="basePrice">Harga *</label>
+              <input type="number" id="basePrice" min="0" step="any" placeholder="0" required />
+              <span class="hint" id="basePricePreview">Preview: Rp.0</span>
+            </div>
+            <div class="field hidden" id="dpWrap">
+              <label for="dpAmount">DP (Otomatis 50%)</label>
+              <input type="number" id="dpAmount" min="0" step="any" value="0" />
+              <span class="hint" id="dpHint">Preview: Rp.0</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" id="submitBtn">Simpan Pesanan</button>
+            <button type="button" class="secondary hidden" id="cancelEditBtn">Batal Edit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- LANGKAH 2: Antrian & Tabel Pesanan -->
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="step-tag">2</span>Antrian &amp; Daftar Pesanan</h2>
+      </div>
+
+      <div class="queue-summary" id="queueSummary"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="queue-filters" id="queueViewTabs">
+            <button type="button" class="secondary sm active" data-qview="all">Semua Order</button>
+            <button type="button" class="secondary sm" data-qview="active">Antrian Aktif</button>
+            <button type="button" class="secondary sm" data-qview="solo">Antrian Solo</button>
+            <button type="button" class="secondary sm" data-qview="agency">Antrian Agensi</button>
+            <select id="filterIllustrator" class="hidden" style="padding:5px 8px;font-size:0.78rem;">
+              <option value="Semua">Semua Ilustrator</option>
+            </select>
+          </div>
+
+          <div class="mode-tabs" id="modeTabs">
+            <button type="button" data-mode="harian">Harian</button>
+            <button type="button" data-mode="bulanan" class="active">Bulanan</button>
+            <button type="button" data-mode="tahunan">Tahunan</button>
+            <button type="button" data-mode="semua">Semua</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="mode-tabs" style="gap:8px;">
+            <input type="date" id="filterDay" class="hidden" />
+            <input type="month" id="filterMonth" />
+            <input type="number" id="filterYear" class="hidden" min="2020" max="2100" style="width:95px" />
+            <input type="text" id="searchInput" placeholder="Cari kode, nama, Gmail..." />
+            <select id="filterCategory">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Karya Siap Beli">Karya Siap Beli</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Antrian / Kode</th>
+              <th>Klien &amp; Gmail</th>
+              <th>Kategori / Mode</th>
+              <th>Tanggal &amp; Deadline</th>
+              <th>Harga / Revisi / Total</th>
+              <th>Hasil</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="summary-footer" id="summaryFooter"></div>
+    </section>
+
+    <!-- LANGKAH 3: Backup, Import & Export -->
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="step-tag">3</span>Backup, Import &amp; Export Data</h2>
+        <button type="button" class="secondary sm" id="toggleDataBtn">Tampilkan Menu</button>
+      </div>
+      <div id="dataBody" class="hidden">
+        <div class="data-tools">
+          <button type="button" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="secondary" id="exportJsonBtn">Export JSON</button>
+          <label class="btn secondary" style="display:inline-block;cursor:pointer;">
+            Import JSON
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+          <label class="btn secondary" style="display:inline-block;cursor:pointer;">
+            Import CSV
+            <input type="file" id="importCsvInput" accept=".csv" class="hidden" />
+          </label>
+          <select id="csvConflictMode">
+            <option value="skip">Import CSV (Custom): Lewati jika kode ada</option>
+            <option value="overwrite">Import CSV (Custom): Timpa jika kode ada</option>
+          </select>
+          <button type="button" class="danger" id="toggleDangerBtn" style="margin-left:auto;">Menu Reset Data</button>
+        </div>
+        <div id="dangerPanel" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--danger);border-radius:10px;background:rgba(127,29,29,0.2);">
+          <p class="muted" style="color:#fecaca;margin-bottom:8px;">Tindakan ini menghapus <strong>semua data</strong> di browser. Pastikan sudah Export Backup JSON.</p>
+          <button type="button" class="danger sm" id="resetAllBtn">Hapus Semua Data Permanen</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Konfirmasi Selesai -->
+  <div id="completeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="completeModalTitle">Konfirmasi Pesanan Selesai</h3>
+      <p class="muted" style="margin-bottom:10px;" id="completeModalDesc"></p>
+      <form id="completeForm">
+        <input type="hidden" id="completeOrderId" />
+        <div class="field">
+          <label for="finalDriveLink">Link Karya Final</label>
+          <input type="url" id="finalDriveLink" placeholder="https://drive.google.com/..." />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="success" id="submitCompleteBtn">Konfirmasi Selesai</button>
+          <button type="button" class="secondary" id="closeCompleteModal">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Revisi -->
+  <div id="revisionModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="revModalTitle">Kelola Revisi Tambahan</h3>
+      <p class="muted" style="margin-bottom:12px;" id="revModalSub"></p>
+      <div id="revList"></div>
+
+      <form id="revForm" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+        <input type="hidden" id="revOrderId" />
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="field full">
+            <label for="revNote">Catatan Revisi *</label>
+            <input type="text" id="revNote" placeholder="Misal: Revisi ganti pose" required />
+          </div>
+          <div class="field">
+            <label for="revAmount">Biaya Tambahan *</label>
+            <input type="number" id="revAmount" min="0" step="any" required />
+            <span class="hint" id="revAmountPreview">Preview: Rp.0</span>
+          </div>
+          <div class="field">
+            <label for="revDate">Tanggal Revisi *</label>
+            <input type="date" id="revDate" required />
+          </div>
+          <div class="field full">
+            <label><input type="checkbox" id="revPaid" style="width:auto;margin-right:6px;" /> Revisi sudah dibayar klien (Lunas)</label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit">Tambah Revisi</button>
+          <button type="button" class="secondary" id="closeRevModal">Tutup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Rincian Agensi -->
+  <div id="agencyModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="agencyModalTitle">Rincian Pembagian Hasil (Agensi 80/20)</h3>
+      <div id="agencyModalBody"></div>
+      <div class="btn-row">
+        <button type="button" class="secondary" id="closeAgencyModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'wagala_income_orders_v1';
+    const BACKUP_KEY = 'wagala_last_backup_v1';
+
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let currentMode = 'bulanan';
+    let currentQueueView = 'all';
+    let dpManuallyEdited = false;
+
+    const $ = id => document.getElementById(id);
+    const norm = str => (str || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    function toPascalNoSpace(name) {
+      return (name || '')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join('') || 'Ilustrator';
+    }
+
+    function normalizeGmailInput(raw) {
+      let v = (raw || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (v && !v.includes('@')) v = `${v}@gmail.com`;
+      return v;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function formatExact(amount, currency = 'IDR') {
+      const n = Number(amount) || 0;
+      if (currency === 'USD') {
+        const f = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n));
+        return `${n < 0 ? '-' : ''}$${f}`;
+      }
+      const f = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.abs(n));
+      return `${n < 0 ? '-' : ''}Rp.${f}`;
+    }
+
+    function formatMoney(amount, currency = 'IDR') {
+      const n = Number(amount) || 0;
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      if (currency === 'USD') return formatExact(n, 'USD');
+      const trimZero = v => Number(v.toFixed(2)).toString().replace('.', ',');
+      if (abs >= 1e12) return `${sign}Rp.${trimZero(abs / 1e12)}T`;
+      if (abs >= 1e9)  return `${sign}Rp.${trimZero(abs / 1e9)}M`;
+      if (abs >= 1e6)  return `${sign}Rp.${trimZero(abs / 1e6)}jt`;
+      return `${sign}Rp.${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(abs)}`;
+    }
+
+    function moneyHtml(amount, currency = 'IDR') {
+      return `<span title="${escapeHtml(formatExact(amount, currency))}">${escapeHtml(formatMoney(amount, currency))}</span>`;
+    }
+
+    function showToast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function saveOrders() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      renderAll();
+    }
+
+    function updateBackupBadge() {
+      const raw = localStorage.getItem(BACKUP_KEY);
+      const badge = $('backupStatus');
+      if (!raw) {
+        badge.textContent = 'Backup terakhir: Belum pernah (disarankan Export JSON)';
+        badge.classList.add('warn');
+        return;
+      }
+      const d = new Date(raw);
+      const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+      badge.textContent = `Backup terakhir: ${d.toLocaleDateString('id-ID')} ${days > 7 ? '(>7 hari, yuk backup!)' : ''}`;
+      badge.classList.toggle('warn', days > 7);
+    }
+
+    // Collapse toggles
+    $('toggleFormBtn').addEventListener('click', () => {
+      const hidden = $('formBody').classList.toggle('hidden');
+      $('toggleFormBtn').textContent = hidden ? 'Tampilkan Form' : 'Sembunyikan Form';
+    });
+    $('toggleDataBtn').addEventListener('click', () => {
+      const hidden = $('dataBody').classList.toggle('hidden');
+      $('toggleDataBtn').textContent = hidden ? 'Sembunyikan Menu' : 'Tampilkan Menu';
+    });
+
+    // Queue FIFO map
+    function computeQueueMap() {
+      const activeCustom = orders
+        .filter(o => o.category === 'Custom' && o.paymentStatus !== 'Lunas')
+        .sort((a, b) => (a.orderDate || '').localeCompare(b.orderDate || '') || a.id.localeCompare(b.id));
+
+      const counters = {};
+      const map = {};
+      const agencyNames = new Set();
+
+      activeCustom.forEach(o => {
+        const isAgency = o.workMode === 'Agensi';
+        const slug = isAgency ? toPascalNoSpace(o.illustratorName) : '';
+        const key = isAgency ? 'Agensi:' + slug : 'Solo';
+        counters[key] = (counters[key] || 0) + 1;
+        const pos = counters[key];
+        map[o.id] = {
+          key,
+          slug,
+          isAgency,
+          pos,
+          label: isAgency ? `${o.illustratorName} #${pos}` : `Solo #${pos}`
+        };
+        if (isAgency && o.illustratorName) agencyNames.add(o.illustratorName.trim());
+      });
+
+      return { map, soloCount: counters['Solo'] || 0, agencyTotal: activeCustom.filter(o => o.workMode === 'Agensi').length, agencyNames: [...agencyNames] };
+    }
+
+    function getClientKey(order) {
+      const g = norm(order.clientGmail);
+      return g ? 'g:' + g : 'n:' + norm(order.clientName);
+    }
+
+    function totalRevisions(order) { return (order.revisions || []).reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+    function paidRevisions(order) { return (order.revisions || []).filter(r => r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+    function unpaidRevisions(order) { return (order.revisions || []).filter(r => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+    function orderGrandTotal(order) { return (Number(order.basePrice) || 0) + totalRevisions(order); }
+
+    function computeAgencyBreakdown(order) {
+      const base = Number(order.basePrice) || 0;
+      const dp = order.paymentStatus === 'Lunas' ? base : Math.min(base, Number(order.dpAmount) || 0);
+      const pelunasan = Math.max(0, base - dp);
+      const wagalaTotal = base * 0.2;
+      const illustBaseTotal = base * 0.8;
+      const revPaid = paidRevisions(order);
+      const revUnpaid = unpaidRevisions(order);
+      const revTotal = revPaid + revUnpaid;
+
+      const dpOk = !!order.agencyDpPaid;
+      const finalOk = pelunasan === 0 ? true : !!order.agencyFinalPaid;
+      const revOk = revPaid === 0 ? true : !!order.agencyRevPaid;
+
+      return {
+        base, dp, pelunasan,
+        wagalaTotal, illustBaseTotal,
+        dpWagala: dp * 0.2, dpIllust: dp * 0.8,
+        pelunasanWagala: pelunasan * 0.2, pelunasanIllust: pelunasan * 0.8,
+        revPaid, revUnpaid, revTotal,
+        illustFinalTotal: illustBaseTotal + revTotal,
+        clientPaidSoFar: dp + revPaid,
+        clientRemainingFinal: (order.paymentStatus === 'Lunas' ? 0 : pelunasan) + revUnpaid,
+        dpOk, finalOk, revOk,
+        allPaidToIllustrator: dpOk && finalOk && revOk
+      };
+    }
+
+    function getDeadlineInfo(order) {
+      if (order.category !== 'Custom') return { label: '-', late: false };
+      const days = Number(order.deadlineDays) || 0;
+      if (!days || !order.orderDate) return { label: '-', late: false };
+      const due = new Date(order.orderDate + 'T00:00:00');
+      due.setDate(due.getDate() + days);
+      if (order.paymentStatus === 'Lunas') return { label: `Tempo ${due.toISOString().slice(0, 10)}`, late: false };
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const diff = Math.ceil((due - now) / 86400000);
+      if (diff < 0) return { label: `Telat ${Math.abs(diff)} hr`, late: true };
+      if (diff === 0) return { label: 'Jatuh tempo hari ini', late: true };
+      return { label: `Sisa ${diff} hr (${due.toISOString().slice(0, 10)})`, late: false };
+    }
+
+    function dateMatchesMode(dateStr) {
+      if (currentMode === 'semua') return true;
+      if (!dateStr) return false;
+      if (currentMode === 'harian') return dateStr === $('filterDay').value;
+      if (currentMode === 'bulanan') return dateStr.slice(0, 7) === $('filterMonth').value;
+      if (currentMode === 'tahunan') return dateStr.slice(0, 4) === String($('filterYear').value);
+      return true;
+    }
+
+    function getFilteredOrders(queueMap) {
+      const q = norm($('searchInput').value);
+      const cat = $('filterCategory').value;
+      const illusFilter = $('filterIllustrator').value;
+
+      return orders.filter(o => {
+        const qInfo = queueMap[o.id];
+        if (currentQueueView === 'active' && !qInfo) return false;
+        if (currentQueueView === 'solo' && (!qInfo || qInfo.isAgency)) return false;
+        if (currentQueueView === 'agency') {
+          if (!qInfo || !qInfo.isAgency) return false;
+          if (illusFilter !== 'Semua' && norm(o.illustratorName) !== norm(illusFilter)) return false;
+        }
+
+        if (currentQueueView === 'all' && !dateMatchesMode(o.orderDate)) return false;
+        if (cat !== 'Semua' && o.category !== cat) return false;
+        if (q) {
+          const hay = norm(`${o.code} ${o.clientName} ${o.clientGmail} ${o.illustratorName}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (currentQueueView !== 'all') {
+          return (queueMap[a.id]?.pos || 999) - (queueMap[b.id]?.pos || 999) || (a.orderDate || '').localeCompare(b.orderDate || '');
+        }
+        return (b.orderDate || '').localeCompare(a.orderDate || '');
+      });
+    }
+
+    // Code Generators
+    function generateReadyCode() {
+      const num = Math.max(1, Number($('readyNumber').value) || 1);
+      return $('readyKind').value === 'Background' ? `B_${num}_W` : `A_${$('readySubtype').value}_${num}_W`;
+    }
+    function suggestCustomNumber() {
+      const wm = $('workMode').value;
+      const slug = toPascalNoSpace($('illustratorName').value);
+      return orders.filter(o => o.category === 'Custom' && (wm === 'Solo' ? o.workMode === 'Solo' : (o.workMode === 'Agensi' && toPascalNoSpace(o.illustratorName) === slug))).length + 1;
+    }
+    function generateCustomCode() {
+      const num = Math.max(1, Number($('customNumber').value) || 1);
+      return $('workMode').value === 'Solo' ? `P_M_${$('customType').value}_${num}` : `P_A_${toPascalNoSpace($('illustratorName').value)}_${$('customType').value}_${num}`;
+    }
+    function syncReadyCodeUI() { $('readySubtypeWrap').classList.toggle('hidden', $('readyKind').value === 'Background'); }
+
+    function syncFormConditions() {
+      const isCustom = $('category').value === 'Custom';
+      $('readyCodeBox').classList.toggle('hidden', isCustom);
+      $('customCodeBox').classList.toggle('hidden', !isCustom);
+      $('deadlineWrap').classList.toggle('hidden', !isCustom);
+      $('dpWrap').classList.toggle('hidden', !isCustom);
+      $('illustratorWrap').classList.toggle('hidden', !(isCustom && $('workMode').value === 'Agensi'));
+      $('codeHint').textContent = isCustom ? 'Custom: kode unik (tidak sama dengan Siap Beli).' : 'Siap Beli: kode boleh sama antar-pembeli (otomatis lunas).';
+      if (!$('editId').value) {
+        if (isCustom) { $('customNumber').value = suggestCustomNumber(); $('orderCode').value = generateCustomCode(); }
+        else $('orderCode').value = generateReadyCode();
+      }
+      updatePricePreviews();
+    }
+
+    function attachMoneyShortcut(inputEl, onAfter) {
+      inputEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && $('currency').value === 'IDR') {
+          e.preventDefault();
+          const val = Number(inputEl.value);
+          if (val > 0 && val < 10000) { inputEl.value = val * 1000; showToast(`Diubah ke ${formatExact(inputEl.value, 'IDR')}`); }
+          if (onAfter) onAfter();
+        }
+      });
+    }
+
+    function updatePricePreviews() {
+      const cur = $('currency').value;
+      const base = Number($('basePrice').value) || 0;
+      const dp = Number($('dpAmount').value) || 0;
+      const rev = Number($('revAmount').value) || 0;
+      $('basePricePreview').textContent = `Preview: ${formatExact(base, cur)} (${formatMoney(base, cur)})`;
+      $('revAmountPreview').textContent = `Preview: ${formatExact(rev, cur)} (${formatMoney(rev, cur)})`;
+      const min = base * 0.5;
+      let warn = '';
+      if (base > 0 && dp > base) warn = ' • DP melebihi Harga Awal!';
+      else if (base > 0 && dp < min) warn = ` • Di bawah 50% (min ${formatMoney(min, cur)})`;
+      $('dpHint').textContent = `Preview: ${formatExact(dp, cur)}${warn || ' • Wajib DP 50% di awal.'}`;
+      $('dpHint').classList.toggle('warn', Boolean(warn));
+    }
+
+    attachMoneyShortcut($('basePrice'), () => { if ($('category').value === 'Custom' && !dpManuallyEdited && !$('editId').value) $('dpAmount').value = Math.round((Number($('basePrice').value) || 0) * 0.5); updatePricePreviews(); });
+    attachMoneyShortcut($('dpAmount'), () => { dpManuallyEdited = true; updatePricePreviews(); });
+    attachMoneyShortcut($('revAmount'), updatePricePreviews);
+    $('basePrice').addEventListener('input', () => { if ($('category').value === 'Custom' && !dpManuallyEdited && !$('editId').value) $('dpAmount').value = Math.round((Number($('basePrice').value) || 0) * 0.5); updatePricePreviews(); });
+    $('dpAmount').addEventListener('input', () => { dpManuallyEdited = true; updatePricePreviews(); });
+    $('revAmount').addEventListener('input', updatePricePreviews);
+    $('currency').addEventListener('change', updatePricePreviews);
+
+    $('readyKind').addEventListener('change', () => { syncReadyCodeUI(); if (!$('editId').value && $('category').value === 'Karya Siap Beli') $('orderCode').value = generateReadyCode(); });
+    $('readySubtype').addEventListener('change', () => { if (!$('editId').value && $('category').value === 'Karya Siap Beli') $('orderCode').value = generateReadyCode(); });
+    $('readyNumber').addEventListener('input', () => { if (!$('editId').value && $('category').value === 'Karya Siap Beli') $('orderCode').value = generateReadyCode(); });
+    $('applyReadyCodeBtn').addEventListener('click', () => { $('orderCode').value = generateReadyCode(); showToast(`Kode: ${$('orderCode').value}`); });
+
+    $('workMode').addEventListener('change', syncFormConditions);
+    $('illustratorName').addEventListener('input', () => { if (!$('editId').value && $('category').value === 'Custom' && $('workMode').value === 'Agensi') { $('customNumber').value = suggestCustomNumber(); $('orderCode').value = generateCustomCode(); } });
+    $('customType').addEventListener('change', () => { if (!$('editId').value && $('category').value === 'Custom') $('orderCode').value = generateCustomCode(); });
+    $('customNumber').addEventListener('input', () => { if (!$('editId').value && $('category').value === 'Custom') $('orderCode').value = generateCustomCode(); });
+    $('applyCustomCodeBtn').addEventListener('click', () => { $('orderCode').value = generateCustomCode(); showToast(`Kode: ${$('orderCode').value}`); });
+
+    $('clientGmail').addEventListener('keydown', e => { if (e.key === 'Enter' && $('clientGmail').value.trim()) { e.preventDefault(); $('clientGmail').value = normalizeGmailInput($('clientGmail').value); showToast(`Gmail: ${$('clientGmail').value}`); } });
+    $('clientGmail').addEventListener('blur', () => { if ($('clientGmail').value.trim()) $('clientGmail').value = normalizeGmailInput($('clientGmail').value); });
+    $('clientName').addEventListener('change', () => {
+      if ($('clientGmail').value.trim()) return;
+      const match = [...orders].reverse().find(o => norm(o.clientName) === norm($('clientName').value) && o.clientGmail);
+      if (match) { $('clientGmail').value = match.clientGmail.toLowerCase(); showToast(`Gmail "${match.clientName}" disarankan.`); }
+    });
+
+    function populateClientDatalists() {
+      const names = new Set(), gmails = new Set();
+      orders.forEach(o => { if (o.clientName) names.add(o.clientName.trim()); if (o.clientGmail) gmails.add(o.clientGmail.trim().toLowerCase()); });
+      $('clientNamesList').innerHTML = [...names].map(n => `<option value="${escapeHtml(n)}">`).join('');
+      $('clientGmailsList').innerHTML = [...gmails].map(g => `<option value="${escapeHtml(g)}">`).join('');
+    }
+
+    $('category').addEventListener('change', syncFormConditions);
+
+    $('orderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = $('editId').value;
+      const category = $('category').value;
+      const isCustom = category === 'Custom';
+      const code = $('orderCode').value.trim();
+      const workMode = isCustom ? $('workMode').value : 'Solo';
+      const gmail = normalizeGmailInput($('clientGmail').value);
+      $('clientGmail').value = gmail;
+
+      if (!gmail.includes('@')) { alert('Masukkan Gmail klien yang valid.'); return; }
+      if (isCustom && orders.some(o => o.category === 'Custom' && norm(o.code) === norm(code) && o.id !== editId)) { alert(`Kode Custom "${code}" sudah ada!`); return; }
+      if (isCustom && workMode === 'Agensi' && !$('illustratorName').value.trim()) { alert('Isi Nama Ilustrator untuk mode Agensi.'); return; }
+
+      const basePrice = Number($('basePrice').value) || 0;
+      const dpAmount = isCustom ? (Number($('dpAmount').value) || 0) : 0;
+      if (isCustom && dpAmount > basePrice) { alert('DP tidak boleh melebihi Harga Awal.'); return; }
+
+      const existing = editId ? orders.find(o => o.id === editId) : null;
+      const payload = {
+        id: editId || ('ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        code, clientName: $('clientName').value.trim(), clientGmail: gmail, category,
+        driveLink: existing?.driveLink || '', workMode,
+        illustratorName: (isCustom && workMode === 'Agensi') ? $('illustratorName').value.trim() : '',
+        orderDate: $('orderDate').value, deadlineDays: isCustom ? (Number($('deadlineDays').value) || 0) : 0,
+        currency: $('currency').value, basePrice,
+        paymentStatus: isCustom ? (existing ? existing.paymentStatus : 'DP / Belum Lunas') : 'Lunas',
+        dpAmount: (isCustom && existing?.paymentStatus !== 'Lunas') ? dpAmount : 0,
+        revisions: isCustom ? (existing?.revisions || []) : [],
+        agencyDpPaid: existing?.agencyDpPaid || false,
+        agencyFinalPaid: existing?.agencyFinalPaid || false,
+        agencyRevPaid: existing?.agencyRevPaid || false
+      };
+
+      if (editId) { orders[orders.findIndex(o => o.id === editId)] = payload; showToast(`Order ${code} diperbarui.`); }
+      else { orders.push(payload); showToast(`Order ${code} ditambahkan.`); }
+      resetForm();
+      saveOrders();
+    });
+
+    function resetForm() {
+      $('orderForm').reset(); $('editId').value = ''; dpManuallyEdited = false;
+      $('category').value = 'Karya Siap Beli'; $('orderDate').value = todayStr();
+      $('formTitle').textContent = 'Tambah Pesanan Baru'; $('submitBtn').textContent = 'Simpan Pesanan';
+      $('cancelEditBtn').classList.add('hidden'); syncReadyCodeUI(); syncFormConditions();
+    }
+    $('cancelEditBtn').addEventListener('click', resetForm);
+
+    window.startEdit = id => {
+      const o = orders.find(x => x.id === id);
+      if (!o || o.paymentStatus === 'Lunas') return; // Order selesai dikunci
+      $('formBody').classList.remove('hidden'); $('toggleFormBtn').textContent = 'Sembunyikan Form';
+      $('editId').value = o.id; $('category').value = o.category; $('orderCode').value = o.code;
+      $('clientName').value = o.clientName; $('clientGmail').value = (o.clientGmail || '').toLowerCase();
+      $('workMode').value = o.workMode || 'Solo'; $('illustratorName').value = o.illustratorName || '';
+      $('orderDate').value = o.orderDate; $('deadlineDays').value = o.deadlineDays || 0;
+      $('currency').value = o.currency || 'IDR'; $('basePrice').value = o.basePrice || 0; $('dpAmount').value = o.dpAmount || 0;
+      dpManuallyEdited = true; $('formTitle').textContent = `Edit Pesanan: ${o.code}`; $('submitBtn').textContent = 'Simpan Perubahan';
+      $('cancelEditBtn').classList.remove('hidden'); syncFormConditions(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Konfirmasi Selesai
+    window.openCompleteModal = id => {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const isAgency = o.category === 'Custom' && o.workMode === 'Agensi';
+      const b = isAgency ? computeAgencyBreakdown(o) : null;
+      const blocked = isAgency && !b.allPaidToIllustrator;
+
+      $('completeOrderId').value = o.id;
+      $('completeModalTitle').textContent = `Konfirmasi Selesai — ${o.code} (${o.clientName})`;
+      $('finalDriveLink').value = o.driveLink || '';
+      $('submitCompleteBtn').disabled = blocked;
+
+      if (blocked) {
+        const missing = [];
+        if (!b.dpOk) missing.push(`DP ilustrator (${formatExact(b.dpIllust, o.currency)})`);
+        if (!b.finalOk) missing.push(`Pelunasan ilustrator (${formatExact(b.pelunasanIllust, o.currency)})`);
+        if (!b.revOk) missing.push(`Revisi lunas ilustrator (${formatExact(b.revPaid, o.currency)})`);
+        $('completeModalDesc').innerHTML = `<span style="color:#fca5a5;">Diblokir: centang dulu transfer ilustrator di <b>Rincian Bagi Hasil</b> (${missing.join(', ')}).</span>`;
+      } else {
+        $('completeModalDesc').textContent = 'Setelah selesai, data order dikunci (kecuali revisi tambahan baru) & keluar dari antrian.';
+      }
+      $('completeModal').classList.remove('hidden');
+    };
+    $('closeCompleteModal').addEventListener('click', () => $('completeModal').classList.add('hidden'));
+
+    $('completeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const o = orders.find(x => x.id === $('completeOrderId').value);
+      if (!o) return;
+      if (o.category === 'Custom' && o.workMode === 'Agensi' && !computeAgencyBreakdown(o).allPaidToIllustrator) {
+        alert('Masih ada jatah ilustrator yang belum dicentang lunas!'); return;
+      }
+      o.driveLink = $('finalDriveLink').value.trim();
+      o.paymentStatus = 'Lunas'; o.dpAmount = 0;
+      (o.revisions || []).forEach(r => { r.paid = true; });
+      $('completeModal').classList.add('hidden');
+      saveOrders();
+      showToast(`Order ${o.code} selesai & dikunci!`);
+    });
+
+    window.deleteOrder = id => {
+      const o = orders.find(x => x.id === id);
+      if (!o || !confirm(`Yakin hapus order "${o.code}" milik ${o.clientName}?`)) return;
+      orders = orders.filter(x => x.id !== id); saveOrders(); showToast(`Order ${o.code} dihapus.`);
+    };
+    window.copyText = (text, label) => navigator.clipboard.writeText(text).then(() => showToast(`${label} disalin!`)).catch(() => alert(text));
+
+    // Revisi
+    window.openRevModal = id => {
+      const o = orders.find(x => x.id === id);
+      if (!o || o.category !== 'Custom') return;
+      $('revOrderId').value = o.id;
+      $('revModalTitle').textContent = `Revisi Tambahan — ${o.code} (${o.clientName})`;
+      const note = o.paymentStatus === 'Lunas' ? ' [Order sudah Selesai; revisi baru tercatat sebagai tagihan tambahan terpisah]' : '';
+      $('revModalSub').textContent = (o.workMode === 'Agensi' ? `Agensi (${o.illustratorName}): revisi 100% ke ilustrator.` : 'Solo: revisi 100% ke Wagala.') + note;
+      $('revDate').value = todayStr(); $('revNote').value = ''; $('revAmount').value = ''; $('revPaid').checked = false;
+      updatePricePreviews(); renderRevList(o); $('revisionModal').classList.remove('hidden');
+    };
+    function renderRevList(o) {
+      const revs = o.revisions || [];
+      if (!revs.length) { $('revList').innerHTML = '<p class="muted">Belum ada revisi tambahan.</p>'; return; }
+      $('revList').innerHTML = revs.map(r => `
+        <div class="rev-item">
+          <div><strong>${escapeHtml(r.note)}</strong><br><span class="muted">${r.date} • ${formatExact(r.amount, o.currency)} • ${r.paid ? 'Lunas' : 'Belum bayar klien'}</span></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="sm ${r.paid ? 'secondary' : 'success'}" onclick="toggleRevPaid('${o.id}','${r.id}')">${r.paid ? 'Batal Lunas' : 'Tandai Lunas'}</button>
+            <button type="button" class="sm danger" onclick="deleteRev('${o.id}','${r.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    $('revForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const o = orders.find(x => x.id === $('revOrderId').value); if (!o) return;
+      o.revisions = o.revisions || [];
+      o.revisions.push({ id: 'rev_' + Date.now(), note: $('revNote').value.trim(), amount: Number($('revAmount').value) || 0, date: $('revDate').value, paid: $('revPaid').checked });
+      saveOrders(); renderRevList(o); $('revNote').value = ''; $('revAmount').value = ''; updatePricePreviews(); showToast('Revisi disimpan.');
+    });
+    window.toggleRevPaid = (oid, rid) => { const o = orders.find(x => x.id === oid); const r = o?.revisions?.find(x => x.id === rid); if (!r) return; r.paid = !r.paid; saveOrders(); renderRevList(o); };
+    window.deleteRev = (oid, rid) => { const o = orders.find(x => x.id === oid); if (!o || !confirm('Hapus revisi ini?')) return; o.revisions = o.revisions.filter(x => x.id !== rid); saveOrders(); renderRevList(o); };
+    $('closeRevModal').addEventListener('click', () => $('revisionModal').classList.add('hidden'));
+
+    // Modal Agensi
+    window.openAgencyModal = id => {
+      const o = orders.find(x => x.id === id); if (!o) return;
+      const cur = o.currency || 'IDR', b = computeAgencyBreakdown(o);
+      $('agencyModalTitle').textContent = `Rincian Bagi Hasil Agensi — ${o.code} (${o.illustratorName})`;
+      $('agencyModalBody').innerHTML = `
+        <div class="breakdown-box"><h4>1. Order Awal (${formatExact(b.base, cur)})</h4>Wagala (20%): <strong>${formatExact(b.wagalaTotal, cur)}</strong> • Ilustrator (80%): <strong>${formatExact(b.illustBaseTotal, cur)}</strong></div>
+        <div class="breakdown-box"><h4>2. Tahap DP (${formatExact(b.dp, cur)})</h4>Ambil Wagala: <strong>${formatExact(b.dpWagala, cur)}</strong> • Bayar Ilustrator: <strong>${formatExact(b.dpIllust, cur)}</strong><br><label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;"><input type="checkbox" ${o.agencyDpPaid ? 'checked' : ''} onchange="toggleAgencyFlag('${o.id}','agencyDpPaid',this.checked)" />DP ilustrator sudah ditransfer</label></div>
+        <div class="breakdown-box"><h4>3. Tahap Pelunasan (${formatExact(b.pelunasan, cur)})</h4>Ambil Wagala: <strong>${formatExact(b.pelunasanWagala, cur)}</strong> • Bayar Ilustrator: <strong>${formatExact(b.pelunasanIllust, cur)}</strong><br><label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;"><input type="checkbox" ${o.agencyFinalPaid ? 'checked' : ''} onchange="toggleAgencyFlag('${o.id}','agencyFinalPaid',this.checked)" />Pelunasan ilustrator sudah ditransfer</label></div>
+        <div class="breakdown-box"><h4>4. Revisi Tambahan (100% Ilustrator)</h4>Lunas: <strong>${formatExact(b.revPaid, cur)}</strong> • Belum bayar klien: <strong>${formatExact(b.revUnpaid, cur)}</strong><br><label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;"><input type="checkbox" ${o.agencyRevPaid ? 'checked' : ''} onchange="toggleAgencyFlag('${o.id}','agencyRevPaid',this.checked)" />Revisi lunas ilustrator sudah ditransfer</label></div>
+        <div class="breakdown-box"><h4>5. Total Akhir</h4>Dibayar klien: <strong>${formatExact(b.clientPaidSoFar, cur)}</strong> • Sisa klien: <strong>${formatExact(b.clientRemainingFinal, cur)}</strong><br>Wagala: <strong>${formatExact(b.wagalaTotal, cur)}</strong> • Hak Ilustrator: <strong>${formatExact(b.illustFinalTotal, cur)}</strong></div>
+      `;
+      $('agencyModal').classList.remove('hidden');
+    };
+    window.toggleAgencyFlag = (id, key, val) => { const o = orders.find(x => x.id === id); if (!o) return; o[key] = val; saveOrders(); showToast('Status transfer diperbarui.'); };
+    $('closeAgencyModal').addEventListener('click', () => $('agencyModal').classList.add('hidden'));
+
+    // Queue View Tabs
+    document.querySelectorAll('#queueViewTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#queueViewTabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentQueueView = btn.dataset.qview;
+        $('filterIllustrator').classList.toggle('hidden', currentQueueView !== 'agency');
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#modeTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeTabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        $('filterDay').classList.toggle('hidden', currentMode !== 'harian');
+        $('filterMonth').classList.toggle('hidden', currentMode !== 'bulanan');
+        $('filterYear').classList.toggle('hidden', currentMode !== 'tahunan');
+        renderAll();
+      });
+    });
+    ['filterDay', 'filterMonth', 'filterYear', 'searchInput', 'filterCategory', 'filterIllustrator'].forEach(id => {
+      $(id).addEventListener('input', renderAll); $(id).addEventListener('change', renderAll);
+    });
+
+    function renderAll() {
+      populateClientDatalists(); updateBackupBadge();
+      const { map: queueMap, soloCount, agencyTotal, agencyNames } = computeQueueMap();
+
+      const curIllus = $('filterIllustrator').value;
+      $('filterIllustrator').innerHTML = '<option value="Semua">Semua Ilustrator</option>' + agencyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if ([...$('filterIllustrator').options].some(o => o.value === curIllus)) $('filterIllustrator').value = curIllus;
+
+      $('queueSummary').innerHTML = `
+        <span class="q-pill">Antrian Solo: <strong>${soloCount}</strong></span>
+        <span class="q-pill">Antrian Agensi: <strong>${agencyTotal}</strong></span>
+        ${agencyNames.map(n => {
+          const cnt = Object.values(queueMap).filter(q => q.isAgency && norm(q.key) === norm('Agensi:' + toPascalNoSpace(n))).length;
+          return `<span class="q-pill">${escapeHtml(n)}: <strong>${cnt}</strong></span>`;
+        }).join('')}
+      `;
+
+      const filtered = getFilteredOrders(queueMap);
+      const tbody = $('ordersTbody');
+      const clientCounts = {};
+      filtered.forEach(o => { const k = getClientKey(o); clientCounts[k] = (clientCounts[k] || 0) + 1; });
+      $('kpiUniqueClients').textContent = Object.keys(clientCounts).length;
+      $('kpiRepeatSub').textContent = `Repeat di mode ini: ${Math.max(0, filtered.length - Object.keys(clientCounts).length)} transaksi`;
+
+      const totals = { IDR: 0, USD: 0 }, pending = { IDR: 0, USD: 0 }, wagala = { IDR: 0, USD: 0 }, illust = { IDR: 0, USD: 0 };
+      let pendingCount = 0;
+
+      orders.forEach(o => {
+        const cur = o.currency || 'IDR', base = Number(o.basePrice) || 0, isAgency = o.category === 'Custom' && o.workMode === 'Agensi';
+        if (dateMatchesMode(o.orderDate)) {
+          totals[cur] += base;
+          if (isAgency) { wagala[cur] += base * 0.2; illust[cur] += base * 0.8; } else wagala[cur] += base;
+          if (o.category === 'Custom' && o.paymentStatus !== 'Lunas') { pendingCount++; pending[cur] += Math.max(0, orderGrandTotal(o) - (Number(o.dpAmount) || 0)); }
+        }
+        (o.revisions || []).forEach(r => { if (dateMatchesMode(r.date)) { const amt = Number(r.amount) || 0; totals[cur] += amt; if (isAgency) illust[cur] += amt; else wagala[cur] += amt; } });
+      });
+
+      const fmtPairHtml = obj => { const p = []; if (obj.IDR || !obj.USD) p.push(moneyHtml(obj.IDR, 'IDR')); if (obj.USD) p.push(moneyHtml(obj.USD, 'USD')); return p.join(' + '); };
+      $('kpiIncome').innerHTML = fmtPairHtml(totals);
+      $('kpiPending').innerHTML = fmtPairHtml(pending);
+      $('kpiPendingCount').textContent = `${pendingCount} order Custom belum selesai`;
+      $('kpiWagalaShare').innerHTML = fmtPairHtml(wagala);
+      $('kpiIllustShare').innerHTML = `Jatah Ilustrator: ${fmtPairHtml(illust)}`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Tidak ada data pada filter/periode ini.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(o => {
+          const cur = o.currency || 'IDR', isCustom = o.category === 'Custom', isAgency = isCustom && o.workMode === 'Agensi';
+          const revTotal = totalRevisions(o), grand = orderGrandTotal(o), dl = getDeadlineInfo(o);
+          const isLunas = o.paymentStatus === 'Lunas', remaining = Math.max(0, grand - (Number(o.dpAmount) || 0));
+          const unpaidRevCount = (o.revisions || []).filter(r => !r.paid).length;
+          const b = isAgency ? computeAgencyBreakdown(o) : null, qInfo = queueMap[o.id];
+          return `
+            <tr>
+              <td>${qInfo ? `<span class="badge b-queue">${escapeHtml(qInfo.label)}</span><br>` : ''}<strong>${escapeHtml(o.code)}</strong></td>
+              <td><strong>${escapeHtml(o.clientName)}</strong><br><span class="muted">${escapeHtml((o.clientGmail || '').toLowerCase())}</span> <button type="button" class="sm secondary" onclick="copyText('${escapeHtml((o.clientGmail || '').toLowerCase())}','Gmail')">Salin</button></td>
+              <td><span class="badge ${isCustom ? 'b-custom' : 'b-ready'}">${escapeHtml(o.category)}</span>${isCustom ? `<br><span class="badge ${isAgency ? 'b-agency' : 'b-selesai'}" style="margin-top:4px;">${isAgency ? 'Agensi: ' + escapeHtml(o.illustratorName) : 'Solo'}</span>` : ''}${o.driveLink ? `<br><button type="button" class="sm secondary" style="margin-top:4px;" onclick="copyText('${escapeHtml(o.driveLink)}','Link Karya')">Salin Karya</button>` : ''}</td>
+              <td>${o.orderDate}<br><span class="${dl.late ? 'badge b-late' : 'muted'}">${dl.label}</span></td>
+              <td>Awal: ${moneyHtml(o.basePrice, cur)}${isCustom ? `<br>Revisi: ${moneyHtml(revTotal, cur)}<br><strong>Total: ${moneyHtml(grand, cur)}</strong>` : ''}</td>
+              <td>${isAgency ? `Wagala: <strong>${moneyHtml(b.wagalaTotal, cur)}</strong><br>Ilustrator: ${moneyHtml(b.illustFinalTotal, cur)}<br><span class="muted">Transfer: ${b.allPaidToIllustrator ? '✅' : '⏳'}</span><br><button type="button" class="sm secondary" style="margin-top:4px;" onclick="openAgencyModal('${o.id}')">Rincian</button>` : `<span class="muted">100% Wagala</span>`}</td>
+              <td>${!isCustom || isLunas ? `<span class="badge b-selesai">Selesai 🔒</span>` : `<span class="badge b-dp">DP</span><br><span class="muted">DP: ${moneyHtml(o.dpAmount, cur)}</span><br><strong style="color:#fde68a;">Kurang: ${moneyHtml(remaining, cur)}</strong>`}${isCustom && (o.revisions || []).length ? `<br><span class="badge ${unpaidRevCount ? 'b-late' : 'b-selesai'}" style="margin-top:4px;">+Revisi ${unpaidRevCount ? `Belum (${unpaidRevCount})` : 'Lunas'}</span>` : ''}</td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  ${isCustom && !isLunas ? `<button type="button" class="sm success" onclick="openCompleteModal('${o.id}')">Konfirmasi Selesai</button>` : ''}
+                  ${isCustom ? `<button type="button" class="sm" onclick="openRevModal('${o.id}')">Revisi (${(o.revisions || []).length})</button>` : ''}
+                  ${!isLunas ? `<button type="button" class="sm secondary" onclick="startEdit('${o.id}')">Edit</button>` : ''}
+                  <button type="button" class="sm danger" onclick="deleteOrder('${o.id}')">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      $('summaryFooter').innerHTML = `
+        <div><span>Tampilan:</span><br><strong>${currentQueueView.toUpperCase()} • ${currentMode.toUpperCase()} (${filtered.length} baris)</strong></div>
+        <div><span>Total Pemasukan Periode Ini:</span><br><strong>${fmtPairHtml(totals)}</strong></div>
+        <div><span>Bagian Wagala:</span><br><strong>${fmtPairHtml(wagala)}</strong></div>
+        <div><span>Jatah Ilustrator:</span><br><strong>${fmtPairHtml(illust)}</strong></div>
+      `;
+    }
+
+    // CSV & JSON
+    const CSV_HEADERS = ['code','clientName','clientGmail','category','workMode','illustratorName','driveLink','orderDate','deadlineDays','currency','basePrice','totalRevisions','grandTotal','wagalaShare','illustratorShare','paymentStatus','dpAmount'];
+    const csvEscape = v => /[",\n]/.test(String(v ?? '')) ? `"${String(v ?? '').replace(/"/g, '""')}"` : String(v ?? '');
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      const { map: queueMap } = computeQueueMap();
+      const rows = getFilteredOrders(queueMap);
+      if (!rows.length) { alert('Tidak ada data untuk di-export.'); return; }
+      const lines = [CSV_HEADERS.join(',')];
+      rows.forEach(o => {
+        const rev = totalRevisions(o), isAgency = o.category === 'Custom' && o.workMode === 'Agensi';
+        lines.push([o.code, o.clientName, (o.clientGmail || '').toLowerCase(), o.category, o.workMode, o.illustratorName, o.driveLink, o.orderDate, o.deadlineDays, o.currency, o.basePrice, rev, (Number(o.basePrice) || 0) + rev, isAgency ? (Number(o.basePrice) || 0) * 0.2 : (Number(o.basePrice) || 0) + rev, isAgency ? (Number(o.basePrice) || 0) * 0.8 + rev : 0, o.paymentStatus, o.dpAmount].map(csvEscape).join(','));
+      });
+      downloadFile(lines.join('\n'), `wagala-pemasukan-${currentMode}-${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV berhasil di-export!');
+    });
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type }); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+
+    $('exportJsonBtn').addEventListener('click', () => {
+      downloadFile(JSON.stringify(orders, null, 2), `wagala-backup-${todayStr()}.json`, 'application/json');
+      localStorage.setItem(BACKUP_KEY, new Date().toISOString()); updateBackupBadge(); showToast('Backup JSON berhasil!');
+    });
+
+    $('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result); if (!Array.isArray(data)) throw new Error('Format JSON harus array.');
+          const replace = orders.length ? confirm('OK = Timpa data lama.\nCancel = Gabungkan.') : true;
+          if (replace) orders = data; else data.forEach(item => orders.push({ ...item, id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2,6) }));
+          saveOrders(); showToast('Import JSON berhasil!');
+        } catch (err) { alert('Gagal import JSON: ' + err.message); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    function parseCsvLine(line, sep) {
+      const out = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+        else if (ch === sep && !inQ) { out.push(cur); cur = ''; } else cur += ch;
+      }
+      out.push(cur); return out.map(s => s.trim());
+    }
+    function normalizeDate(d) {
+      if (!d) return todayStr(); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+      const m = d.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : todayStr();
+    }
+
+    $('importCsvInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const mode = $('csvConflictMode').value;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const lines = String(reader.result).replace(/\r/g, '').trim().split('\n').filter(Boolean);
+          if (lines.length < 2) throw new Error('CSV kosong.');
+          const sep = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+          const headers = parseCsvLine(lines[0], sep);
+          let added = 0, updated = 0, skipped = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i], sep), obj = {};
+            headers.forEach((h, idx) => obj[h] = cols[idx] ?? '');
+            if (!obj.code || !obj.clientName) { skipped++; continue; }
+            const isCustom = obj.category === 'Custom';
+            const mapped = {
+              id: 'ord_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2,5),
+              code: obj.code, clientName: obj.clientName, clientGmail: normalizeGmailInput(obj.clientGmail),
+              category: isCustom ? 'Custom' : 'Karya Siap Beli',
+              workMode: isCustom && obj.workMode === 'Agensi' ? 'Agensi' : 'Solo',
+              illustratorName: isCustom ? (obj.illustratorName || '') : '',
+              driveLink: isCustom ? (obj.driveLink || '') : '',
+              orderDate: normalizeDate(obj.orderDate), deadlineDays: isCustom ? (Number(obj.deadlineDays) || 0) : 0,
+              currency: obj.currency === 'USD' ? 'USD' : 'IDR', basePrice: Number(obj.basePrice) || 0,
+              paymentStatus: isCustom ? (obj.paymentStatus === 'Lunas' ? 'Lunas' : 'DP / Belum Lunas') : 'Lunas',
+              dpAmount: isCustom ? (Number(obj.dpAmount) || 0) : 0,
+              revisions: [], agencyDpPaid: false, agencyFinalPaid: false, agencyRevPaid: false
+            };
+            if (isCustom) {
+              const idx = orders.findIndex(o => o.category === 'Custom' && norm(o.code) === norm(mapped.code));
+              if (idx >= 0) { if (mode === 'overwrite') { mapped.id = orders[idx].id; mapped.revisions = orders[idx].revisions || []; orders[idx] = mapped; updated++; } else skipped++; }
+              else { orders.push(mapped); added++; }
+            } else { orders.push(mapped); added++; }
+          }
+          saveOrders(); showToast(`Import CSV: +${added} baru, ${updated} ditimpa, ${skipped} dilewati.`);
+        } catch (err) { alert('Gagal import CSV: ' + err.message); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    $('toggleDangerBtn').addEventListener('click', () => $('dangerPanel').classList.toggle('hidden'));
+    $('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('Yakin hapus SEMUA data?') || prompt('Ketik HAPUS:') !== 'HAPUS') return;
+      orders = []; saveOrders(); $('dangerPanel').classList.add('hidden'); showToast('Semua data dihapus.');
+    });
+
+    // Init
+    $('orderDate').value = todayStr(); $('filterDay').value = todayStr();
+    $('filterMonth').value = todayStr().slice(0, 7); $('filterYear').value = todayStr().slice(0, 4);
+    syncReadyCodeUI(); syncFormConditions(); renderAll();
+  </script>
+</body>
+</html>
